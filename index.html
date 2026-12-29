@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>人像實驗室｜Claude Opus 5.6 與 Codex</title>
+<meta name="description" content="在瀏覽器玩兩個程式生成的 3D 人像。改變年齡、拉動臉頰，並排看兩張臉被潑水時的反應。">
+<meta property="og:image" content="https://ammosu.github.io/procedural-face-lab/videos/preview.jpg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#9ce2cd;--b:#ffc499;--dim:#bababc}
+body{margin:0;background:#000;color:white;font:16px/1.55 "Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid #abceff;outline-offset:4px}
+header,nav,footer,.brand,.watch{display:flex;align-items:center;gap:24px}
+header,footer{max-width:1280px;margin:auto;padding:20px 4%;justify-content:space-between}
+.brand{font-weight:650;font-size:18px;gap:10px;letter-spacing:.04em}
+nav,footer{font-size:14px;color:var(--dim)}nav a:hover,footer a:hover,.more:hover{color:white;text-decoration:underline}
+.watch{gap:8px;color:white}
+main{text-align:center}
+h1{font-size:clamp(31px,3.6vw,60px);line-height:1.2;letter-spacing:-.035em;margin:clamp(15px,3vh,46px) 0 12px}
+p{color:var(--dim);margin:0 auto;max-width:48em;padding:0 16px;text-wrap:balance}
+.stage{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;width:min(100%,1050px,111vh);margin:12px auto 24px}
+.face{display:block;position:relative;--ink:var(--a);min-width:0}
+.face:last-child{--ink:var(--b)}
+.face img{display:block;width:100%;aspect-ratio:5/6;mask-image:linear-gradient(black 78%,transparent 99%);transition:filter .25s}
+.face:hover img{filter:brightness(1.1)}
+.action{position:relative;display:block;margin-top:-13%}
+h2{margin:0 0 12px;font-size:clamp(21px,2.1vw,34px);letter-spacing:-.025em;line-height:1.25}
+.face small{font-size:14px;display:block;color:var(--ink);margin-bottom:4px}
+.play{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:#101315;border-radius:40px;padding:11px 26px;font-weight:700;gap:10px}
+.face:hover .play{background:white}
+.ages{display:flex;flex-direction:column;align-items:center;gap:9px;padding-bottom:42px}
+.ages span{font-size:13px;color:var(--dim);margin-bottom:4px}
+button{font:600 17px/1.3 "Segoe UI",sans-serif;cursor:pointer;color:#bbb;background:none;width:58px;height:44px;border:1px solid #383838;border-radius:30px}
+button:hover{border-color:#eee}
+button[aria-pressed=true]{background:white;color:black;border-color:white}
+.hint{font-size:14px}
+.more{display:inline-block;margin:14px 0 0;text-decoration:underline;text-underline-offset:5px;color:#eee}
+#film{margin:56px auto 0;background:#11161a;padding:52px 0}
+#film h2{font-size:clamp(26px,3vw,42px)}
+video{display:block;width:min(94%,1080px);aspect-ratio:1920/1224;margin:26px auto 20px;background:black}
+.clips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.clips button{width:auto;font-size:15px;padding:0 18px}
+footer{justify-content:center;flex-wrap:wrap}
+@media(max-width:730px){
+header{padding:16px 4%}nav{gap:14px}.brand{font-size:16px;gap:6px}.brand svg{width:25px}nav a:nth-child(2){display:none}
+.stage{grid-template-columns:1fr 1fr;width:100%;margin:12px auto 18px}
+.ages{grid-area:2/1/3/3;flex-direction:row;justify-content:center;gap:6px;padding:28px 0 0}
+.ages span{margin:0 6px 0 0}button{width:clamp(39px,12vw,54px);font-size:15px}
+.action{margin-top:-7%}.face small{font-size:13px}.play{font-size:14px;padding:11px 18px}
+h1{margin-top:24px;font-size:clamp(24px,6.75vw,40px)}h2{font-size:clamp(16px,4.3vw,24px)}
+p,.more{font-size:14px;text-wrap:pretty}main>p:first-of-type{max-width:21em}.hint{font-size:13px}#film{margin-top:34px;padding:32px 0}
+.clips{gap:6px}.clips button{font-size:13px;padding:0 12px}video{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<header>
+<a class="brand" href="./"><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke-width="2" aria-hidden="true"><path stroke="var(--a)" d="M2 25V13Q2 3 13 3V13L16 19H12V24Q12 29 4 29"/><path stroke="var(--b)" d="M30 25V13Q30 3 19 3V13L16 19H20V24Q20 29 28 29"/></svg>人像實驗室</a>
+<nav><a class="watch" href="#film"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path fill="currentColor" d="M1 1L12 7 1 13Z"/></svg>潑水比較</a><a href="comparison/Gallery.html">對照相簿</a><a href="https://github.com/ammosu/procedural-face-lab">GitHub</a></nav>
+</header>
+<main>
+<h1>同一道題，兩張程式生成的臉</h1>
+<p>選一張臉，拉拉臉頰、轉個角度，<wbr>或潑一杯水看他怎麼反應。</p>
+<div class="stage">
+<a class="face" href="opus/index.html" aria-label="開玩 Claude Opus 5.6 的無名氏"><img src="portraits/A51.webp" alt="無名氏的 51 歲預覽"><div class="action"><small>無名氏</small><h2>Claude Opus 5.6</h2><span class="play">開始互動</span></div></a>
+<div class="ages" role="group" aria-label="預覽年齡（歲）"><span>年齡</span><button aria-pressed="false">8</button><button aria-pressed="false">24</button><button aria-pressed="true">51</button><button aria-pressed="false">74</button><button aria-pressed="false">90</button></div>
+<a class="face" href="forma/Forma.html" aria-label="開玩 Codex 的 Forma II"><img src="portraits/B51.webp" alt="Forma II 的 51 歲預覽"><div class="action"><small>Forma II</small><h2>Codex</h2><span class="play">開始互動</span></div></a>
+</div>
+<p class="hint" id="note" role="status">選擇年齡，同步預覽兩張臉。</p>
+<a class="more" href="comparison/Gallery.html">看 30 組不同年齡、角度與光線的對照</a>
+<section id="film">
+<h2>水潑上去的那一刻</h2>
+<p>同為 51 歲，正面朝向鏡頭，光從左上方照來。前段正常播放，後段半速重播。</p>
+<video controls playsinline preload="none" poster="videos/preview.jpg" src="videos/side-by-side.mp4" aria-label="潑水並排比較，左為 Claude，右為 Codex"></video>
+<div class="clips" role="group" aria-label="選擇影片"><button aria-pressed="true" data-src="side-by-side">並排比較</button><button aria-pressed="false" data-src="opus">只看 Claude</button><button aria-pressed="false" data-src="forma">只看 Codex</button></div>
+</section>
+</main>
+<footer><a href="https://github.com/ammosu/procedural-face-lab/blob/main/comparison/Report.md">實驗報告</a><a href="https://github.com/ammosu/procedural-face-lab">原始碼</a><a href="https://x.com/ediz_mercan/status/2137246287665782863">原始挑戰</a></footer>
+<script>
+const note=document.querySelector('#note'),images=[...document.querySelectorAll('.face img')],video=document.querySelector('video')
+function select(b){for(const item of b.parentNode.querySelectorAll('button'))item.setAttribute('aria-pressed',item===b)}
+let pending=0
+for(const b of document.querySelectorAll('.ages button'))b.onclick=async()=>{
+const age=b.textContent,id=++pending
+note.textContent='正在載入 '+age+' 歲預覽…'
+try{
+const pics=['A','B'].map(k=>{const img=new Image();img.src='portraits/'+k+age+'.webp';return img})
+await Promise.all(pics.map(p=>p.decode()))
+if(id!==pending)return
+images.forEach((img,i)=>{img.src=pics[i].src;img.alt=img.alt.replace(/\d+ 歲/,age+' 歲')})
+select(b);note.textContent='目前預覽 '+age+' 歲，進入作品後可自由調整。'
+}catch{if(id===pending)note.textContent='預覽載入失敗，請再點一次年齡，或直接進入作品。'}
+}
+for(const b of document.querySelectorAll('.clips button'))b.onclick=()=>{
+select(b);video.removeAttribute('poster');video.src='videos/'+b.dataset.src+'.mp4';video.setAttribute('aria-label',b.textContent+'潑水影片');video.play().catch(()=>{})
+}
+</script>
+</html>

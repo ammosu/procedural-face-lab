@@ -1,6 +1,8 @@
 # Procedural Face Lab
 
-兩個以程式即時生成的 WebGL 人像，挑戰同一個[互動人臉題目](https://x.com/ediz_mercan/status/2137246287665782863)。下載後可在本機轉動頭部、改變年齡、拉動臉頰，或潑水觀察反應。
+**[開啟人像實驗室](https://ammosu.github.io/procedural-face-lab/)** · [線上觀看潑水比較](https://ammosu.github.io/procedural-face-lab/#film) · [互動相簿](https://ammosu.github.io/procedural-face-lab/comparison/Gallery.html)
+
+兩個以程式即時生成的 WebGL 人像，挑戰同一個[互動人臉題目](https://x.com/ediz_mercan/status/2137246287665782863)。在瀏覽器中即可轉動頭部、改變年齡、拉動臉頰，或潑水觀察反應。
 
 [下載完整 ZIP](https://github.com/ammosu/procedural-face-lab/archive/refs/heads/main.zip) · [比較報告](comparison/Report.md) · [測試條件](comparison/protocol.md)
 
