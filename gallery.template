@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>人像對照室 · 30 組</title>
+<style>
+*{box-sizing:border-box}body{background:#161819;color:#efede9;font:15px/1.6 system-ui,"Microsoft JhengHei";margin:0 auto;max-width:1360px;padding:14px 3vw 32px}header,nav,.row,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar{justify-content:space-between}h1{font-size:21px;font-weight:600;margin:0}small,label,summary{color:#b9bfc0}small{letter-spacing:.1em;font-size:11px}button{font:inherit;font-size:14px;cursor:pointer;border:1px solid #45494a;color:inherit;background:#25292a;border-radius:7px;padding:5px 11px}button:hover{border-color:#bfe6d2}button.on,#show{color:#11231c;background:#bfe6d2}nav{margin:14px 0;gap:9px 22px}.row{gap:4px}label{margin-right:6px;font-size:13px}main{display:grid;grid-template-columns:1fr 1fr;gap:6px}figure{margin:0;position:relative;overflow:hidden;background:#000;aspect-ratio:5/6;border-radius:9px;cursor:crosshair}img{width:100%;display:block}figcaption{position:absolute;top:8px;left:9px;padding:3px 10px;border-radius:6px;background:#25292ac9;pointer-events:none}.bar{margin:12px 0}details{border-top:1px solid #444;padding:10px 0}summary{cursor:pointer}p{max-width:75ch}a{color:#bfe6d2}@media(min-width:850px){main{max-width:min(100%,calc(153vh - 305px));margin:auto}}@media(max-width:600px){button{font-size:12px;padding:5px 8px}figcaption{font-size:11px}}
+</style>
+<header><div><small>PORTRAIT STUDY　/　01—30</small><h1>人像對照室</h1></div><div class=row><button id=swap>左右互換</button><button id=show>揭曉作者</button></div></header>
+<nav></nav><main><figure><img><figcaption></figcaption></figure><figure><img><figcaption></figcaption></figure></main>
+<div class=bar><button id=prev>← 上一組</button><span id=state></span><button id=next>下一組 →</button></div>
+<details><summary>如何對照</summary><p>點圖同步放大，移動游標查看細節，再點一次返回全臉。可用鍵盤左右鍵切換。建議先看相同五官在不同光向、角度下是否保持立體感，再揭曉作者。</p><p>每張 1200 × 1440。採相同透視視角，正面依瞳距、眼線校準，轉頭時保留透視。兩組白色主光搭配均勻環境光，灰卡採公式換算，原生材質、曝光曲線和陰影算法仍有差異。年齡指各程式輸入值。</p></details>
+<script>
+const data=DATASET,ids=IDENTITY,opts=[[8,24,51,74,90],[0,-30,30],[0,1],[0,1,2]],titles=['年齡','朝向','主光','檢視'],names=[[],['正面','左 30°','右 30°'],['左上前','右側'],['全臉','眼部','鼻唇']],v=[2,0,0,0],all=s=>[...document.querySelectorAll(s)],el=s=>document.querySelector(s)
+let flip=0,reveal=false,zoom=false
+opts.forEach((o,i)=>{const d=document.createElement('div');d.className='row';d.innerHTML='<label>'+titles[i]+'</label>';o.forEach((x,j)=>{let b=document.createElement('button');b.textContent=names[i][j]||x+' 歲';b.onclick=()=>{v[i]=j;draw()};d.append(b)});el('nav').append(d)})
+function scale(k,x,y){all('img').forEach(m=>{m.style.transformOrigin=x+'% '+y+'%';m.style.transform='scale('+k+')'})}
+function draw(){zoom=false;all('nav div').forEach((d,i)=>[...d.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',v[i]===j)))
+let id=opts.slice(0,3).map((o,i)=>o[v[i]]).join('_')
+all('figure').forEach((f,i)=>{let a='AB'[i^flip];f.querySelector('img').src=data[a+'_'+id];f.lastChild.textContent=a+(reveal?'　'+ids[a]:'')})
+el('#show').textContent=reveal?'隱藏作者':'揭曉作者';el('#state').textContent=(v[0]*6+v[1]*2+v[2]+1)+' / 30　·　'+opts[0][v[0]]+' 歲　'+names[1][v[1]];scale([1,2.1,2.45][v[3]],50,v[3]===2?78:50)}
+function step(delta){let n=(v[0]*6+v[1]*2+v[2]+delta+30)%30;v[0]=Math.floor(n/6);v[1]=Math.floor(n/2)%3;v[2]=n%2;draw()}
+el('#prev').onclick=()=>step(-1);el('#next').onclick=()=>step(1);el('#swap').onclick=()=>{flip^=1;draw()};el('#show').onclick=()=>{reveal=!reveal;draw()}
+onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)}
+all('figure').forEach(f=>{function move(e){if(!zoom)return;let r=f.getBoundingClientRect();scale(3.4,100*(e.clientX-r.x)/r.width,100*(e.clientY-r.y)/r.height)}f.onclick=e=>{zoom=!zoom;if(zoom)move(e);else draw()};f.onpointermove=move});draw()
+</script></html>

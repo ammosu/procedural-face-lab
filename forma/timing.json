@@ -1,0 +1,23 @@
+{
+  "chrome": "159.0.8154.113",
+  "errors": [],
+  "info": {
+    "scrub": {
+      "samples": 14,
+      "medianMs": 142.69999998807907,
+      "p90Ms": 150.40000000596046
+    },
+    "webgl": true,
+    "renderer": "ANGLE (AMD, AMD Radeon RX 9070 XT (0x00007550) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "idle": {
+      "samples": 72,
+      "medianMs": 17.599999994039536,
+      "p90Ms": 18.099999994039536
+    },
+    "changeAge": {
+      "samples": 14,
+      "medianMs": 352.89999997615814,
+      "p90Ms": 392.19999998807907
+    }
+  }
+}
