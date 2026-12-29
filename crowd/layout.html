@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百面 · NPC 實驗場</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#0b0f14;color:#f3f4f5;font:15px/1.5 'Segoe UI','Microsoft JhengHei',sans-serif;--mint:#a1f1d5;--muted:#adb8c4}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:crosshair}
+header,footer,.row,nav{display:flex;align-items:center;gap:10px}header,footer{position:fixed;left:0;width:100%;padding:18px 2.5vw;justify-content:space-between;pointer-events:none}header{top:0;background:linear-gradient(#0b0f14,transparent)}footer{bottom:0;background:linear-gradient(transparent,#0b0f14 82%)}
+button,nav,aside{pointer-events:auto}button{border:1px solid #ffffff29;color:inherit;background:#18222b;border-radius:9px;padding:9px 15px;cursor:pointer;font:600 14px 'Segoe UI','Microsoft JhengHei'}button:hover{border-color:var(--mint)}button:focus-visible{outline:2px solid white}nav{gap:2px;border:1px solid #ffffff29;background:#101921;padding:4px;border-radius:13px}nav button{background:transparent;border:1px solid transparent;color:#bfccd4}button.active{color:#09211d;background:var(--mint)}
+h1{margin:0;font-size:23px;letter-spacing:.1em}small,#info{font-size:14px;color:var(--muted)}
+#rate{font-size:20px;font-variant-numeric:tabular-nums;color:var(--mint)}#rate small{font-size:12px}#page{min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+#status{position:fixed;top:12%;left:50%;transform:translateX(-50%);padding:10px 16px;background:#17202df5;border-radius:8px;max-width:96%;pointer-events:none;white-space:nowrap}
+#target{position:fixed;top:11%;left:2%;font-size:14px;text-align:center;padding:8px;background:#19252d;border-radius:12px}img{display:block;width:clamp(70px,9vw,150px);margin:6px 0;border-radius:7px}
+#hint{position:fixed;transform:translate(-50%,-110%);pointer-events:none;background:#081517e6;color:var(--mint);padding:3px 9px;font-size:14px;border-radius:6px;white-space:nowrap}
+[hidden]{display:none!important}dialog{background:#17212b;color:white;border:1px solid #627982;border-radius:16px;padding:26px;width:min(92vw,420px)}dialog::backdrop{background:#070b10c9}dialog h2{margin:0}dialog p{white-space:pre-line;line-height:1.95}#brand svg{width:32px;color:var(--mint)}
+@media(max-width:900px),(max-height:640px){header,footer{padding:9px 10px;gap:4px}header small,#info,#brand svg,#size{display:none}button{font-size:12px;padding:7px 9px}.row{gap:5px}h1,#rate{font-size:15px}#page{font-size:12px;min-width:70px}#rate:after{content:" fps";font-size:10px}#target{top:8%;left:3px;padding:3px;font-size:11px}#target img{width:54px}#status{font-size:12px;top:8%}}
+</style>
+<canvas aria-label="二十位即時立體角色，點選可查看個人"></canvas>
+<header>
+<div class="row" id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10V3h7M22 3h7v7M29 22v7h-7M10 29H3v-7M10 10v4m12-4v4m-6-4v8h-3m-3 3q6 5 12 0"/></svg><h1>百面</h1><small id="how">NPC 實驗場</small></div>
+<nav><button class="active" id="scene">人群</button><button id="grid">名冊</button><button id="game">尋人挑戰</button></nav>
+<div class="row"><small id="size"></small><strong id="rate">—</strong></div>
+</header>
+<aside id="target" hidden>找出這個人<img alt="目標人物"><span></span></aside>
+<div id="status" role="status">載入 20 位角色…</div><div hidden id="hint"></div>
+<footer>
+<div class="row"><button id="prev" aria-label="上一組">‹</button><strong id="page"></strong><button id="next" aria-label="下一組">›</button></div>
+<span id="info"></span>
+<div class="row"><button id="back" hidden>返回</button><button id="norm">法線</button><button id="bench">測速</button></div></footer>
+<dialog><h2>即時測速</h2><p></p><button class="active" onclick="this.parentNode.close()">關閉</button></dialog>
+<script>/*SCRIPT*/</script></html>

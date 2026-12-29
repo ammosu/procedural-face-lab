@@ -2,7 +2,11 @@
 
 **[開啟人像實驗室](https://ammosu.github.io/procedural-face-lab/)** · [線上觀看潑水比較](https://ammosu.github.io/procedural-face-lab/#film) · [互動相簿](https://ammosu.github.io/procedural-face-lab/comparison/Gallery.html)
 
-兩個以程式即時生成的 WebGL 人像，挑戰同一個[互動人臉題目](https://x.com/ediz_mercan/status/2137246287665782863)。在瀏覽器中即可轉動頭部、改變年齡、拉動臉頰，或潑水觀察反應。
+[無名氏（男性版）](https://ammosu.github.io/procedural-face-lab/opus/) · [無名女子（女性版）](https://ammosu.github.io/procedural-face-lab/female/) · [百面（100 位 NPC）](https://ammosu.github.io/procedural-face-lab/crowd/CrowdLab.html)
+
+男女版可調整 16 項嘴型參數。《百面》每次顯示 20 人，首次載入約 56 MB。
+
+最初的兩個 WebGL 人像，挑戰同一個[互動人臉題目](https://x.com/ediz_mercan/status/2137246287665782863)。在瀏覽器中即可轉動頭部、改變年齡、拉動臉頰，或潑水觀察反應。
 
 [下載完整 ZIP](https://github.com/ammosu/procedural-face-lab/archive/refs/heads/main.zip) · [比較報告](comparison/Report.md) · [測試條件](comparison/protocol.md)
 
@@ -22,10 +26,15 @@
 | --- | --- | --- |
 | A · Claude Opus 5.6《無名氏》 | [opus/index.html](opus/index.html) | 右側水杯工具，點臉 |
 | B · Codex《Forma II》 | [forma/Forma.html](forma/Forma.html) | 按「潑水」 |
+| Claude Opus 5.6《無名女子》 | [female/index.html](female/index.html) | 水杯工具，點臉 |
+| Claude Opus 5.6《百面》 | [crowd/CrowdLab.html](crowd/CrowdLab.html) | 尋人挑戰，無潑水 |
 
 [離線對照相簿](comparison/Gallery.html)有 5 個年齡、3 個角度、2 種光向共 30 組。可隱藏作者、左右互換及同步放大。靜態評估由參與製作的一方判讀，未經獨立盲評。潑水影片另供觀察，不計入靜態評分。
 
+
 ## 重現實驗
+
+相簿、影片與評分保留初版畫面。若要重現原始比較，請使用[當時的版本](https://github.com/ammosu/procedural-face-lab/tree/9ba20a880d66a74d49b1ad8faa4d50559320af24)。
 
 兩件作品的建置方式見 [Claude](opus/README.md) 和 [Codex](forma/README.md)。下列指令在儲存庫根目錄執行，需 Node.js、Chrome。錄影另需 Python 3、支援 drawtext 和 libx264 的 FFmpeg。encode.py 使用 Windows Segoe UI 字型，其他平台請先換成當地字型路徑。
 

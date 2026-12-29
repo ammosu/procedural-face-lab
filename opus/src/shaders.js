@@ -42,7 +42,33 @@ vec3 rotQ(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
 float headW(vec3 r){float ax=abs(r.x);return smoothstep(-160.,-88.,r.y)*(1.-smoothstep(58.,88.,ax)*smoothstep(-90.,-122.,r.y));}
 float jawW(vec3 r){float ax=abs(r.x);float d=lipLine(min(ax,33.))-r.y;float tr=max(.35,(ax-27.5)*1.6);if(r.z<4.)tr=max(tr,(4.-r.z)*.6);float w=smoothstep(-tr,tr,d);float cs=pow(clamp(ax/28.6,0.,1.),4.)*exp(-d*d/170.)*smoothstep(0.,12.,r.z)*smoothstep(43.,30.,ax);w=mix(w,.5,cs);w*=smoothstep(-92.,-48.,r.z);w*=mix(1.,smoothstep(-150.,-116.,r.y+.3*min(r.z,0.)*.0),smoothstep(-10.,-40.,r.z)*.0+smoothstep(-112.,-118.,r.y));return w;}
+// 嘴型：以靜止座標 r 計權重，在表情之前加到目前年齡的位置上（-1..1 的參數，見 main.js 的 PARAM）
+// uMA=(嘴寬,上唇厚,下唇厚,唇峰) uMB=(嘴角高低,唇線弧度,人中深度,唇部前突) uMC=(唇珠,左右高低,左右唇厚差,左右位置) uMD=(左右嘴寬差,單側嘴角,唇縫深淺,唇緣清晰)
+uniform vec4 uMA,uMB,uMC,uMD;
+vec3 mouthShape(vec3 r){
+ vec3 m=vec3(0.);float ax=abs(r.x);if(ax>62.||r.y>-34.||r.y<-104.||r.z<-24.)return m;
+ float sd=r.x/sqrt(r.x*r.x+30.),t=clamp(ax/29.5,0.,1.),ll=lipLine(min(ax,33.)),dy=r.y-ll,fr=smoothstep(-24.,6.,r.z),wy=exp(-dy*dy/230.),k=1.-.28*uKid;
+ float skin=smoothstep(8.,18.,r.z+.0148*ax*ax);                              // 只作用在唇的外側，口腔內壁留在原位
+ m.x=r.x*(uMA.x*.14+sd*uMD.x*.055)*exp(-pow(ax/38.,4.))*wy*fr;                // 嘴寬
+ // 上下唇厚度：唇縫不動，唇緣位移最大，再往外 9mm 淡出
+ float hu=5.3*pow(max(1.-pow(t,1.9),0.),.8)+.35,hl=7.5*pow(max(1.-pow(t,2.1),0.),.85)+.35,q=max(dy,0.),p=max(-dy,0.);
+ float au=clamp(uMA.y+sd*uMC.z*.5,-1.2,1.2)*.46,al=clamp(uMA.z-sd*uMC.z*.20,-1.2,1.2)*.38,ou=max(q-hu,0.)/9.,ol=max(p-hl,0.)/9.,full=smoothstep(33.,24.,ax);
+ m.y+=skin*smoothstep(33.5,28.,ax)*(au*hu*smoothstep(0.,hu,q)*exp(-ou*ou)-al*hl*smoothstep(0.,hl,p)*exp(-ol*ol));
+ {float a=(q-.55*hu)/(hu*.75),b=(p-.5*hl)/(hl*.75);m.z+=skin*full*(au*2.6*smoothstep(0.,1.5,q)*exp(-a*a)+al*3.2*smoothstep(0.,1.5,p)*exp(-b*b));}
+ // 唇峰與唇緣稜線
+ {float c=(ax-7.6)/4.6,d=ax/3.7,v=max(q-hu,0.)/5.5;m.y+=skin*uMA.w*5.3*(.30*exp(-c*c)-.27*exp(-d*d))*smoothstep(.15*hu,hu,q)*exp(-v*v);}
+ {float a=(q-hu-.5)/1.15,b=(p-hl-.4)/1.3;m.z+=skin*full*uMD.w*(.42*exp(-a*a)*step(.001,q)+.26*exp(-b*b)*step(.001,p));}
+ // 嘴角與唇線：上下唇一起移動，唇縫不會裂開
+ {float c=(ax-30.)/12.,w=dy/13.;w=exp(-c*c-w*w)*fr;m.y+=(uMB.x*2.5+sd*uMD.y*1.1)*w;m.x+=sign(r.x)*max(uMB.x,0.)*.5*w;}
+ {float c=ax/14.5,w=dy/12.;m.y-=uMB.y*1.45*exp(-c*c-w*w)*fr;}
+ m.y+=uMC.y*.045*r.x*wy*smoothstep(56.,32.,ax)*fr;                            // 整條唇線的傾斜（1 = 兩角差約 2.6mm）
+ {float c=ax/5.2,w=dy/5.,v=(dy-2.2)/2.6;c=exp(-c*c);m.y-=uMC.x*.75*c*exp(-w*w)*fr;m.z+=skin*uMC.x*1.15*c*exp(-v*v)*smoothstep(0.,1.2,dy);}   // 唇珠
+ // 人中溝與兩側人中嵴
+ {float c=ax/3.1,d=(ax-5.2)/2.4,w=(r.y+53.)/7.6;w=exp(-w*w)*fr;m.z+=uMB.z*w*(-1.05*exp(-c*c)+.62*exp(-d*d));}
+ {float c=ax/25.,w=(r.y+69.)/14.;m.z+=uMB.w*2.3*exp(-c*c*c*c-w*w)*fr;}         // 唇部前突
+ return m*k;}
 vec3 deformFace(vec3 p,vec3 r){
+ p+=mouthShape(r);
  float sd=r.x<0.?-1.:1.;vec3 a=vec3(abs(r.x),r.yz);vec3 o=p;o.x*=sd;       // 折到右半邊處理
  float front=smoothstep(-30.,5.,r.z);
  float bl=sd<0.?uBlink.x:uBlink.y;
@@ -74,8 +100,9 @@ vec3 deformFace(vec3 p,vec3 r){
  float dy=a.y-ll;float jw=jawW(r);
  float seal=mw*exp(-dy*dy/70.)*smoothstep(34.,29.5,a.x)*mix(1.,.62,smoothstep(20.,29.,a.x));seal*=mix(1.,smoothstep(0.,4.,abs(dy)),smoothstep(26.5,28.8,a.x));
  float isLow=step(dy,0.);
- float press=uMouthPress;
- o.y+=seal*mix(-.80,.86,isLow)*(1.+press*.9)*(1.-.0*uJaw);o.z-=press*seal*1.8;
+ float press=uMouthPress*(1.+.75*min(0.,min(uMA.y,uMA.z)));   // 薄唇抿嘴時少壓一點，唇縫才不會被吃掉
+
+ o.y+=seal*mix(-.80,.86,isLow)*(1.+press*.9)*(1.-.0*uJaw);o.y+=seal*mix(-.34,.34,isLow)*smoothstep(0.,.02,uJaw)*smoothstep(.10,.04,uJaw);o.z-=press*seal*1.8;
  o.y+=isLow*smoothstep(0.,.3,uJaw)*1.1*exp(-a.x*a.x/40.)*exp(-dy*dy/50.)*front;
  // 微笑：口角外、上、後
  float cr=g2(a.xy-vec2(33.,-66.6),vec2(14.8,15.))*front;
@@ -88,7 +115,7 @@ vec3 deformFace(vec3 p,vec3 r){
  o.y+=(1.-isLow)*max(smile,0.)*smoothstep(.12,.40,uJaw)*3.2*exp(-a.x*a.x/520.)*exp(-dy*dy/90.)*front;
  // 嘟嘴／拉寬
  float mr=g2(a.xy-vec2(0.,-68.6),vec2(28.,15.))*front;
- float mp=exp(-pow(a.x/35.,4.)-pow((a.y+68.6)/17.,2.))*front;o.x*=1.-uPucker*.46*mp+uWide*.10*mr;o.y+=uPucker*(a.y-ll)*.10*mp;o.z+=uPucker*7.*g2(a.xy-vec2(0.,-68.6),vec2(17.,11.))*front;
+ float mp=exp(-pow(a.x/35.,4.)-pow((a.y+68.6)/17.,2.))*front;o.x*=1.-uPucker*.42*mp+uWide*.10*mr;o.y+=uPucker*(a.y-ll)*.10*mp;o.z+=uPucker*(4.6+5.6*a.x*a.x/576.)*exp(-pow(a.x/27.,4.)-pow((a.y+68.6)/(a.y<-68.6?15.5:13.),2.))*front;
  o.y+=uSneer*g2(a.xy-vec2(14.,-46.),vec2(13.,18.))*front*3.2*(1.-isLow);
  // 鼓頰
  o+=uPuff*g2(a.xy-vec2(42.,-60.),vec2(17.,17.))*smoothstep(-45.,-5.,r.z)*vec3(5.,0.,3.4);
@@ -110,9 +137,10 @@ vec3 headXf(vec3 o,vec3 r){
  o=propo(o);
  float w=headW(r);
  // 些微左右不對稱，避免電腦對稱感
- o.x+=1.4*sin(r.y*.021+.6)*smoothstep(-130.,-60.,r.y);o.y+=(.34*sin(r.x*.045+.4)+.002*r.x)*smoothstep(-120.,-60.,r.y)*smoothstep(-60.,0.,r.z);
- {float fz=smoothstep(-60.,0.,r.z);vec2 bq=(r.xy-vec2(-30.,21.))/vec2(24.,11.),cq=(r.xy-vec2(34.,-50.))/vec2(16.,20.);float mq=(r.y+69.)/15.,nq=(r.y+31.)/17.;
-  o.y+=fz*(-1.1*exp(-dot(bq,bq))+.034*r.x*exp(-mq*mq)*smoothstep(52.,34.,abs(r.x)));o.x+=1.0*exp(-nq*nq)*smoothstep(8.,24.,r.z)+fz*.8*exp(-dot(cq,cq));}
+ float mb=(r.y+69.)/19.;mb=exp(-mb*mb)*smoothstep(-60.,0.,r.z);                // 口周：固定的不對稱在此淡出，改由 uMC、uMD 控制
+ o.x+=(1.4*sin(r.y*.021+.6)+1.60*mb+1.5*uMC.w*mb*smoothstep(64.,34.,abs(r.x)))*smoothstep(-130.,-60.,r.y);o.y+=(.34*sin(r.x*.045+.4)+.002*r.x)*(1.-.92*mb)*smoothstep(-120.,-60.,r.y)*smoothstep(-60.,0.,r.z);
+ {float fz=smoothstep(-60.,0.,r.z);vec2 bq=(r.xy-vec2(-30.,21.))/vec2(24.,11.),cq=(r.xy-vec2(34.,-50.))/vec2(16.,20.);float nq=(r.y+31.)/17.;
+  o.y+=fz*(-1.1*exp(-dot(bq,bq)));o.x+=1.0*exp(-nq*nq)*smoothstep(8.,24.,r.z)+fz*.8*exp(-dot(cq,cq));}
  vec3 h;
  vec4 qh=normalize(vec4(uHeadQ.xyz*w,mix(1.,uHeadQ.w,w)));h=rotQ(qh,o-NECK)+NECK+uHeadT*w;
  h.z+=uBodyBreath*.9*smoothstep(-120.,-190.,r.y);h.y+=uBodyBreath*.5*(1.-w);
@@ -188,7 +216,7 @@ const SKIN_FS=/*glsl*/`
 in vec3 vW,vN,vR,vRN,vT,vB;in vec2 vX;
 layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;
 uniform sampler2D uDet,uWr,uCo;uniform mat4 uV;
-uniform float uAge,uYoung,uOld,uChild,uTime;uniform float uFlush,uChill,uWet,uSweat,uFrost,uOil,uPoreAmt,uWrAmt,uSpec,uFreckle,uRed,uBeardD,uExprB,uExprA,uGray,uTrans,uDrip,uCrown,uJaw;uniform vec3 uTone;uniform vec4 uHitF[4];uniform vec4 uPullC;uniform float uPullF;uniform int uView,uView2;uniform float uWipe;
+uniform float uAge,uYoung,uOld,uChild,uTime;uniform float uFlush,uChill,uWet,uSweat,uFrost,uOil,uPoreAmt,uWrAmt,uSpec,uFreckle,uRed,uBeardD,uExprB,uExprA,uGray,uTrans,uDrip,uCrown,uJaw;uniform vec4 uMD;uniform vec3 uTone;uniform vec4 uHitF[4];uniform vec4 uPullC;uniform float uPullF;uniform int uView,uView2;uniform float uWipe;
 #define VW (gl_FragCoord.y>uWipe?uView:uView2)
 
 ${LIGHT}${NOISE}${ATLAS_GLSL}${LIPL}${REGION}
@@ -218,7 +246,7 @@ void main(){
  float nose=max(gs(a.xy-vec2(0.,-28.),vec2(17.,20.)),gs(a.xy-vec2(13.,-34.5),vec2(8.,8.)))*smoothstep(12.,22.,r.z);
  float cheek=gs(a.xy-vec2(40.,-32.),vec2(21.,19.))*smoothstep(-40.,-5.,r.z);
  float fore=smoothstep(12.,34.,r.y)*smoothstep(-40.,0.,r.z);
- float lt=mix(lipTopF(a.x),lipL(a.x),.02*uYoung),lb=mix(lipBotF(a.x),lipL(a.x),.02*uYoung);float edge=nC.r*.6+nD.g*.7;float lip=smoothstep(-2.2,2.5,min(lt+edge-r.y,(r.y-lb+edge*1.6)*.46))*smoothstep(31.,28.,a.x+nD.r*.6)*smoothstep(4.,12.,r.z);
+ float lt=mix(lipTopF(a.x),lipL(a.x),.02*uYoung),lb=mix(lipBotF(a.x),lipL(a.x),.02*uYoung);float edge=nC.r*.6+nD.g*.7;float le=1.-.45*uMD.w;float lip=smoothstep(-2.2*le,2.5*le,min(lt+edge-r.y,(r.y-lb+edge*1.6)*.46))*smoothstep(31.,28.,a.x+nD.r*.6)*smoothstep(4.,12.,r.z);
  vec2 eq=a.xy-vec2(32.,0.);float er=length(eq*vec2(.86,1.08));float eye3=length(a-vec3(32.,0.,0.));float lid=smoothstep(17.,10.,er)*front;float eyeZ=smoothstep(27.,13.,er)*front;
  float lashL=0.,carW=0.;float wetLid=smoothstep(14.05,13.35,eye3)*step(er,16.)*step(-8.,r.z);{float lx=a.x-32.,lt=clamp((lx+15.4)/28.3,0.,1.),cy=mix(-1.7,.9,lt),lu=cy+4.9*pow(max(sin(3.14159*pow(lt,.88)),0.),.72)*(1.-.6*exp(-lt*15.)),ld=cy-5.*pow(max(sin(3.14159*pow(lt,1.18)),0.),.85)*(1.-.45*exp(-lt*15.));wetLid*=smoothstep(1.5,.7,max(r.y-lu,ld-1.05-r.y));wetLid=max(wetLid,carW=smoothstep(.5,-.3,max(r.y-lu,ld-1.2-r.y))*smoothstep(-6.5,-8.5,lx)*smoothstep(-16.4,-14.6,lx)*step(-8.,r.z));lashL=(exp(-pow((r.y-lu-.75)/.75,2.))*smoothstep(-15.,-8.,lx)+.30*exp(-pow((ld-r.y-1.9)/.6,2.))*smoothstep(-8.,4.,lx))*smoothstep(15.5,12.,abs(lx))*step(-8.,r.z);}                     // 瞼緣／淚阜
  float earw=(a.x-78.)*.868+(a.z+88.)*.497;float ear=max(smoothstep(24.,9.,vX.y)*smoothstep(66.,75.,a.x),smoothstep(-13.,-8.,earw)*smoothstep(1.12,.92,length(vec2((-(a.x-78.)*.497+(a.z+88.)*.868+4.+.12*(a.y+13.))/17.5,(a.y+14.)/34.))))*smoothstep(-62.,-56.,r.y)*smoothstep(35.,29.,r.y)*smoothstep(-55.,-66.,r.z);
@@ -247,7 +275,7 @@ void main(){
  vec3 V=normalize(uCam-vW);if(dot(N,V)<0.){N=-N;n=-n;nW=-nW;}
  float bump=length(g);
  // ---- 色素 ----
- float seamL=exp(-pow((r.y-lipL(a.x)-.25)/1.5,2.))*smoothstep(30.5,27.,a.x)*smoothstep(4.,12.,r.z);
+ float seamL=exp(-pow((r.y-lipL(a.x)-.25)/1.5,2.))*smoothstep(30.5,27.,a.x)*smoothstep(4.,12.,r.z)*(1.-.9*smoothstep(.05,.26,uJaw)*smoothstep(31.,26.,a.x));
  vec4 co=textureGrad(uCo,atlasUV(r),gDx,gDy)*dk;
  float ao=clamp(vX.x,.02,1.);float rosy=uRed*(1.-.42*uYoung-.14*uChild);
  float hem=.45-.13*uYoung+rosy*(.54*cheek*(.75+.6*nB.r)+.33*nose*(.8+.4*nC.g)+.36*ear*(1.+1.5*nC.r+1.1*nD.g)+.34*gs(a.xy-vec2(0.,-94.),vec2(20.,13.))+.05*fore+.36*gs(a.xy-vec2(0.,-10.),vec2(11.,18.))+.16*gs(a.xy-vec2(14.,-54.),vec2(20.,9.)))+.10*lid*(1.-uYoung)+.12*neck;
@@ -272,7 +300,7 @@ void main(){
  {float lx=a.x-32.,lt=clamp((lx+15.4)/28.3,0.,1.),lu=mix(-1.7,.9,lt)+4.9*pow(max(sin(3.14159*pow(lt,.88)),0.),.72)*(1.-.6*exp(-lt*15.));alb*=1.-vec3(.17,.25,.20)*smoothstep(-.5,.6,r.y-lu)*smoothstep(6.,2.2,r.y-lu)*smoothstep(17.,12.,abs(lx))*step(-8.,r.z)*(1.-.6*uYoung);if(uYoung>0.){float cu=r.y-lu-4.9-.05*lx,ce=smoothstep(16.5,11.,abs(lx+.5))*step(-8.,r.z)*uYoung;alb*=1.-vec3(.36,.48,.48)*exp(-cu*cu/.95)*ce;alb*=1.-vec3(.19,.27,.26)*smoothstep(-.6,.8,cu)*exp(-max(cu,0.)/4.5)*ce;}} // 上瞼板偏暗紅；年輕時雙眼皮摺線與眼窩
  {float ve=smoothstep(.12,.0,abs(n3(vec3(r.x*.022,r.y*.035,.6)+nC.rgb*.02).r));alb*=mix(vec3(1.),vec3(.80,.70,.73)-vec3(.07,.035,.0)*ve,lidS*(1.-.4*uYoung));} // 閉眼時薄皮透出紫灰與細血管
  // 嘴唇
- vec3 lc=uTone*mix(vec3(.29,.142,.196),vec3(.49,.255,.345),smoothstep(-1.5,2.8,lipL(a.x)-r.y))*(1.+.16*nC.g+.18*nD.b+.12*dd.g);lc=mix(lc,lc*vec3(.95,1.02,1.08),.5+.5*uOld);lc=mix(lc,uTone*mix(vec3(.56,.20,.25),vec3(.80,.295,.345),smoothstep(-1.2,2.,lipL(a.x)-r.y))*(1.+.12*nC.g+.10*dd.g),uChild*.85+.5*uYoung*(1.-uChild));lc=mix(lc,lc*vec3(.72,.80,1.0),uChill*.8);alb=mix(alb,lc,lip*(.84-.16*uOld)*smoothstep(30.,14.,a.x));alb*=1.-.34*seamL;{vec2 cq=(a.xy-vec2(30.8,-70.4))/vec2(6.8,4.4);float cn=exp(-dot(cq,cq))*front*(1.-.25*uChild);alb*=1.-vec3(.34,.40,.40)*cn;}
+ vec3 lc=uTone*mix(vec3(.29,.142,.196),vec3(.49,.255,.345),smoothstep(-1.5,2.8,lipL(a.x)-r.y))*(1.+.16*nC.g+.18*nD.b+.12*dd.g);lc=mix(lc,lc*vec3(.95,1.02,1.08),.5+.5*uOld);lc=mix(lc,uTone*mix(vec3(.56,.20,.25),vec3(.80,.295,.345),smoothstep(-1.2,2.,lipL(a.x)-r.y))*(1.+.12*nC.g+.10*dd.g),uChild*.85+.5*uYoung*(1.-uChild));lc=mix(lc,lc*vec3(.72,.80,1.0),uChill*.8);alb=mix(alb,lc,lip*(.84-.16*uOld)*smoothstep(30.,14.,a.x));alb*=1.-(.34+.20*uMD.z)*seamL;{vec2 cq=(a.xy-vec2(30.8,-70.4))/vec2(6.8,4.4);float cn=exp(-dot(cq,cq))*front*(1.-.25*uChild);alb*=1.-vec3(.34,.40,.40)*cn;}
  alb=mix(alb,vec3(.70,.385,.355)*(1.+.15*nD.r)*mix(vec3(1.),vec3(.98,.72,.70)*(1.+.25*n3(r*.16).g),carW),wetLid*.85);
  alb=mix(alb,vec3(.50,.13,.10)*mix(1.,.22,smoothstep(18.,24.,a.x)*smoothstep(.06,.25,uJaw)),mouthIn);alb=mix(alb,vec3(.16,.050,.036),nostril*.85);
  float wet=clamp(uWet+uSweat*.5,0.,1.);alb*=1.-.16*wet;alb*=1.-.16*mD*smoothstep(.5,1.4,length(gd));
@@ -280,11 +308,11 @@ void main(){
  float snw=0.;if(uFrost>.01){float up=smoothstep(.0,.75,N.y+.30*nC.r+.25*nD.g);float am=uFrost*up*(1.-lip)*(1.-wetLid)*(.35+.9*smoothstep(.3,.7,.5+.5*n3(r*.021).g));float rime=uFrost*up*.16*smoothstep(.35,.8,.5+.5*nD.r)*(1.-lip);vec4 sg=snowG(r,N,am);snw=sg.w;n=normalize(mix(n,sg.xyz,snw*.8));alb=mix(alb,vec3(.86,.89,.93),max(snw*.94,rime));}
  // ---- 光照 ----
  
- float occ=ao*mix(1.,.72,clamp(cav,0.,1.));occ*=1.-.40*mouthIn;occ*=1.-.62*nostril;
+ float occ=ao*mix(1.,.72,clamp(cav,0.,1.));occ*=1.-.40*mouthIn;{float open=smoothstep(13.5,19.5,r.z+.0148*a.x*a.x)*smoothstep(5.,1.5,abs(r.y-lipL(a.x)))*smoothstep(31.5,24.,a.x)*smoothstep(.05,.26,uJaw);occ=mix(occ,max(occ,.62),open);}occ*=1.-.62*nostril;
  {float g1=min(sg(a.xy,vec2(14.5,-5.),vec2(17.5,-18.)),sg(a.xy,vec2(17.5,-18.),vec2(21.5,-32.))),g2=min(sg(a.xy,vec2(21.5,-32.),vec2(29.5,-44.)),min(sg(a.xy,vec2(29.5,-44.),vec2(35.,-57.)),sg(a.xy,vec2(35.,-57.),vec2(36.5,-70.))));float gv=(.46*exp(-g1*g1/26.)+.42*exp(-g2*g2/22.)*smoothstep(-74.,-60.,r.y)*(1.+.3*nC.r))*front*(1.-.55*uYoung-.25*uChild);occ*=1.-.3*gv;alb*=1.-gv*mix(vec3(.86,.98,1.),vec3(.34,.44,.46),smoothstep(-6.,6.,r.x));}
  {float md=(1.-uYoung)*front;float es=gs(a.xy-vec2(13.2,8.5),vec2(5.2,7.5))*md*(r.x<0.?.60:.08)*smoothstep(0.,5.,a.x);alb*=1.-es*vec3(.92,1.,1.);alb*=1.+md*(vec3(.22,.27,.29)*gs(a.xy-vec2(43.,-29.),vec2(13.,12.))+vec3(.14,.26,.28)*gs(a.xy-vec2(32.,-12.),vec2(14.,5.)));}
   {float mm=(1.-uYoung)*front*(1.-uOld*.6);alb*=1.-mm*vec3(.15,.13,.13)*gs(r.xy-vec2(31.,50.),vec2(15.,15.));alb*=1.+mm*vec3(.24,.34,.38)*gs(r.xy-vec2(34.,13.),vec2(12.,5.));alb*=1.-mm*vec3(.13,.17,.18)*gs(a.xy-vec2(0.,-33.),vec2(9.,8.));alb*=1.+mm*vec3(.08,.12,.14)*gs(r.xy-vec2(-40.,-24.),vec2(17.,16.));alb*=1.-mm*lip*.13*smoothstep(-68.,-71.,r.y);}   // 眼頭眼窩壓暗、顴頰提亮
- occ*=1.-.62*seamL;occ=mix(occ,occ*occ,ear*.8);{vec2 eu=vec2(-(a.x-78.)*.497+(a.z+88.)*.868-9.6,a.y+19.8)/vec2(3.6,5.0);float cn=smoothstep(1.45,.10,length(eu))*step(60.,a.x)*smoothstep(-66.,-72.,r.z);gCn=cn;occ*=1.-.92*cn;alb*=1.-.70*cn;}vec3 aoC=pow(vec3(clamp(occ,0.,1.)),vec3(.82,1.12,1.18));
+ occ*=1.-(.62+.24*uMD.z)*seamL;occ=mix(occ,occ*occ,ear*.8);{vec2 eu=vec2(-(a.x-78.)*.497+(a.z+88.)*.868-9.6,a.y+19.8)/vec2(3.6,5.0);float cn=smoothstep(1.45,.10,length(eu))*step(60.,a.x)*smoothstep(-66.,-72.,r.z);gCn=cn;occ*=1.-.92*cn;alb*=1.-.70*cn;}vec3 aoC=pow(vec3(clamp(occ,0.,1.)),vec3(.82,1.12,1.18));
  float oil=clamp(uOil*(.55*eyeZ+nose*1.15+fore*.55+cheek*.40+.12)*(1.-.45*uChild+.12*uYoung)+.12*lip+.42*gs(a.xy-vec2(0.,-55.),vec2(5.5,8.))*front*(1.-lip)*(1.-.75*uChild),0.,1.);
  float rough=mix(.50,.30,oil)+.05*nC.a-.03*nD.a+.07*uChild;rough-=.06*gs(a.xy-vec2(0.,-31.),vec2(15.,11.))*smoothstep(14.,24.,r.z);rough=mix(rough,.29,wet*.85);rough=mix(rough,.36+.08*nD.g,lip*.85);rough=mix(rough,.17+.16*carW,max(wetLid,mouthIn));rough=mix(rough,.13,mD);rough+=scalp*.08+neck*.05+.10*lidS;
  // 以法線變異提高粗糙度，抑制鏡面閃爍
@@ -308,7 +336,7 @@ void main(){
  }
  // 環境鏡面
  float fr=F_s(sk,nv);vec3 env=mix(uAmbD,uAmbU,smoothstep(-.3,.6,Rv.y))*1.6+uLC[2]*.35*smoothstep(.2,.9,dot(Rv,normalize(uLP[2])));spec+=env*fr*so*1.3;
- spec*=1.-.8*snw;spec*=1.-.60*smoothstep(-.5,1.2,r.y-lipL(a.x))*smoothstep(4.5,2.,r.y-lipTopF(a.x))*smoothstep(33.,29.,a.x)*smoothstep(4.,12.,r.z);spec*=1.-nostril;spec*=1.-.6*scalp*uCrown*smoothstep(50.,24.,uAge);spec*=1.-.55*mouthIn;
+ spec*=1.-.8*snw;spec*=1.-.60*smoothstep(-.5,1.2,r.y-lipL(a.x))*smoothstep(4.5,2.,r.y-lipTopF(a.x))*smoothstep(33.,29.,a.x)*smoothstep(4.,12.,r.z);spec*=1.-nostril;spec*=1.-.6*scalp*uCrown*smoothstep(50.,24.,uAge);spec*=1.-.55*mouthIn;{vec2 cq=vec2(a.x-29.6,r.y-lipL(a.x))/vec2(2.6,2.2);spec*=1.-.88*exp(-dot(cq,cq))*step(0.,r.z);}
  float sss=1.-.9*max(mouthIn,snw*.8);
  if(VW==1){vec3 cl=ambient(n)*occ;alb=vec3(.62,.62,.60);irr=irr*.0+vec3(dot(irr,vec3(.33)));spec*=.35;sss=0.;}
  if(VW==2){irr=vec3(1.);spec=vec3(0.);sss=0.;}
@@ -399,7 +427,7 @@ const SSS_FS=/*glsl*/`in vec2 vUv;layout(location=0)out vec4 o;uniform sampler2D
 float lz(float d){return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}
 void main(){vec4 c=texture(uC,vUv);if(c.a<.02){o=c;return;}float z=lz(texture(uD,vUv).r);float px=uW*uNF.z/z/3.*c.a;vec3 s=c.rgb*uK[0].rgb;
  for(int i=1;i<21;i++){vec2 u=vUv+uDir*uK[i].a*px;vec4 q=texture(uC,u);float zz=lz(texture(uD,u).r);float f=clamp(abs(zz-z)/(uW*.55),0.,1.);f=max(f*f,step(q.a,.02));s+=uK[i].rgb*mix(q.rgb,c.rgb,f);}
- o=vec4(s,c.a);}`;
+ s.r=max(s.r,.80*s.g*min(c.r/max(c.g,1e-4),1.6));o=vec4(s,c.a);}`;
 const COMP_FS=/*glsl*/`in vec2 vUv;layout(location=0)out vec4 o;uniform sampler2D uI,uA,uS,uD;uniform vec3 uBg;uniform float uAspect;uniform vec2 uBgO;
 void main(){vec4 s=texture(uS,vUv);vec4 A=texture(uA,vUv);float cov=A.a;vec3 c=texture(uI,vUv).rgb*A.rgb/max(cov,.06)+s.rgb;vec2 p=(vUv-.5)*vec2(uAspect,1.)+uBgO;float g=exp(-dot(p-vec2(.10,-.05),p-vec2(.10,-.05))*2.2);vec3 bg=uBg*(.35+1.25*g);c=c+bg*(1.-cov);if(!(dot(c,vec3(1.))<1e4))c=vec3(0.);o=vec4(clamp(c,0.,60.),1.);}`;
 const DOWN_FS=/*glsl*/`in vec2 vUv;layout(location=0)out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform float uTh;void main(){vec3 s=vec3(0.);for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec3 c=min(texture(uC,vUv+(vec2(x,y)-1.5)*uPx).rgb,vec3(30.));s+=uTh>0.?c*smoothstep(uTh,uTh*2.5,max(c.r,max(c.g,c.b))):c;}o=vec4(s/16.,1.);}`;

@@ -35,7 +35,7 @@ class Renderer{
  drawHead(p,U){p.use(U);gl.bindVertexArray(this.hv);gl.drawElements(gl.TRIANGLES,this.nI,gl.UNSIGNED_INT,0);}
  drawEyes(p,U){for(const s of[-1,1]){p.use({...U,uSide:s,uGazeE:[U.uGaze[0]+s*(U.uVerge||0),U.uGaze[1]]});gl.bindVertexArray(this.ev);gl.drawElements(gl.TRIANGLES,this.eN,gl.UNSIGNED_SHORT,0);}}
  // 這一幀無法以剛體重投影解釋的變化量（表情、拉扯、光線、風…），用來降低歷史權重
- motion(U){const s=[U.uAge*2,U.uJaw*18,U.uSmile*8,U.uPucker*12,U.uWide*8,U.uRaise*6,U.uFrown*5,U.uSquint*3,...U.uPullD,U.uHairOn*9,U.uWind[3]*(this.fi&1?2:-2),U.uView,U.uWipe*.1,U.uLenS*4,...U.uLP[0].map(v=>v*.05),...U.uLP[3].map(v=>v*.05*(U.uLC[3][0]>.01?1:0)),U.uExp*20];
+ motion(U){const s=[...U.uMA.map(v=>v*4),...U.uMB.map(v=>v*4),...U.uMC.map(v=>v*4),...U.uMD.map(v=>v*4),U.uAge*2,U.uJaw*18,U.uSmile*8,U.uPucker*12,U.uWide*8,U.uRaise*6,U.uFrown*5,U.uSquint*3,...U.uPullD,U.uHairOn*9,U.uWind[3]*(this.fi&1?2:-2),U.uView,U.uWipe*.1,U.uLenS*4,...U.uLP[0].map(v=>v*.05),...U.uLP[3].map(v=>v*.05*(U.uLC[3][0]>.01?1:0)),U.uExp*20];
   let m=0;const p=this.pm;if(p)for(let i=0;i<s.length;i++)m+=Math.abs(s[i]-p[i])*.5;this.pm=s;return Number.isFinite(m)?m:9;}
  frame(U,cam,w,h){ // U：所有 uniform；cam：相機
   const O=this.opt;this.resize(w,h,O.ss);const{W,H}=this,P=this.P;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.depthMask(true);

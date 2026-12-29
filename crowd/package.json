@@ -1,0 +1,6 @@
+{
+ "name":"crowdlab-local",
+ "private":true,
+ "scripts":{"build":"node build.cjs","bake":"node bake.cjs","verify":"node verify.cjs","bench":"node test.cjs final-sync 1800 5"},
+ "devDependencies":{"playwright-core":"1.66.1"}
+}

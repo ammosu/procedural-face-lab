@@ -21,7 +21,8 @@ void main(){vec3 n=normalize(vN),V=normalize(uCam-vW);if(dot(n,V)<0.)n=-n;float 
  float dep=smoothstep(-20.,16.,vP.z);float occ=mix(k>1.5&&k<2.5?.34:.22,1.,dep*dep)*smoothstep(0.,.35,uJaw+.12);vec3 irr=ambient(n)*2.4*occ,s=vec3(0.);
  for(int i=0;i<4;i++){if(dot(uLC[i],vec3(1.))<1e-4)continue;vec3 L=normalize(uLP[i]-vW);float nl=dot(n,L);float vs=i==2?occ:lightVis(i,vW,n,L,.5).x;vs=max(vs,(k<1.5?.55:.62)*dep*smoothstep(.05,.4,uJaw))*mix(.35,1.,dep);irr+=uLC[i]*max(nl*.85+.15,0.)*vs;if(nl>0.){vec3 h=normalize(L+V);s+=uLC[i]*D_ggx(max(dot(n,h),0.),ro)*V_sm(nl,max(dot(n,V),.05),ro)*sp*nl*vs*2.;}}
  if(k<1.5)irr*=vec3(1.26,1.24,1.24);if(VW==1){alb=vec3(.6);s*=0.;}if(VW==2){irr=vec3(1.);s*=0.;}if(VW==5){irr=vec3(.012);alb=vec3(1.);s*=0.;}
- o0=vec4(irr,.5);o1=vec4(alb,1.);o2=vec4(min(s,vec3(6.)),1.);}`;
+ irr*=smoothstep(.04,.13,uJaw);s*=smoothstep(.04,.13,uJaw);if(VW==2)alb*=smoothstep(.04,.13,uJaw);   // 唇縫只剩細線時牙齒不受光；牙齒（k<1.5）不套用皮膚散射，兩者都是為了避免唇縫透出藍綠色
+ o0=vec4(irr,k<1.5?.012:.5);o1=vec4(alb,1.);o2=vec4(min(s,vec3(6.)),1.);}`;
 const TEAR_VS=/*glsl*/`layout(location=0)in vec4 aP;uniform mat4 uVP;
 ${DEFORM}
 out vec3 vW,vN;void main(){float a=aP.w;vec3 r=vec3(aP.xyz);float sd=sign(r.x);float lx=abs(r.x)-32.;vec3 c=vec3(sd*32.,0.,0.);
@@ -49,7 +50,7 @@ class Mouth{
   const T=[],TI=[];for(const s of[-1,1]){const b=T.length/4,n=56,m=7;for(let i=0;i<=n;i++){const u=.07+.90*i/n,lx=mix(EYE.xi,EYE.xo,u),y=lidLo(lx)+.05,z=Math.sqrt(Math.max(EYE.r**2-lx*lx-y*y,3));for(let j=0;j<=m;j++)T.push(s*(32+lx),y,z,-1.5+3*j/m);}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=b+i*(m+1)+j;TI.push(q,q+1,q+m+1,q+1,q+m+2,q+m+1);}}
   this.tv=gl.createVertexArray();gl.bindVertexArray(this.tv);vbo(new Float32Array(T));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);const tb=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,tb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(TI),gl.STATIC_DRAW);this.tn=TI.length;gl.bindVertexArray(null);
   this.p=new Prog('mouth',MOUTH_VS,MOUTH_FS);this.tp=new Prog('tear',TEAR_VS,TEAR_FS);}
- draw(U){if(U.uJaw<.02&&U.uPucker<.3)return;this.p.use({uTongue:0,...U});gl.bindVertexArray(this.v);gl.drawElements(gl.TRIANGLES,this.n,gl.UNSIGNED_INT,0);}
+ draw(U){if(U.uJaw<.045&&U.uPucker<.3)return;this.p.use({uTongue:0,...U});gl.bindVertexArray(this.v);gl.drawElements(gl.TRIANGLES,this.n,gl.UNSIGNED_INT,0);}
  tear(U){ // 加法混合，畫在合成後的影像（深度測試）
   this.tp.use(U);gl.bindVertexArray(this.tv);gl.drawElements(gl.TRIANGLES,this.tn,gl.UNSIGNED_SHORT,0);}
 }
