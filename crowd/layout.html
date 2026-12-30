@@ -18,6 +18,9 @@ h1{margin:0;font-size:23px;letter-spacing:.1em}small,#info{font-size:14px;color:
 .versions a:hover,.versions a:focus-visible{color:white;background:#30414b}
 @media(max-width:600px){#brand h1{display:none}.versions{font-size:12px}.versions>*{padding:6px}nav button{padding:7px 6px}}
 @media(max-width:355px){#rate{display:none}}
+#download{color:#09211d;background:var(--mint);display:inline-flex;align-items:center;gap:6px}
+#download[hidden]{display:none}#download:disabled{opacity:.65}#download:hover{background:#ccffef}
+@media(max-width:460px){footer button{padding:7px 6px}#download span{display:none}footer .row{gap:3px}#page{min-width:0}}
 </style>
 <canvas aria-label="二十位即時立體角色，點選可查看個人"></canvas>
 <header>
@@ -30,6 +33,6 @@ h1{margin:0;font-size:23px;letter-spacing:.1em}small,#info{font-size:14px;color:
 <footer>
 <div class="row"><button id="prev" aria-label="上一組">‹</button><strong id="page"></strong><button id="next" aria-label="下一組">›</button></div>
 <span id="info"></span>
-<div class="row"><button id="back" hidden>返回</button><button id="norm">法線</button><button id="bench">測速</button></div></footer>
+<div class="row"><button id="download" hidden title="下載含貼圖的靜態半身模型" aria-label="下載 GLB"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>下載</span> GLB</button><button id="back" hidden>返回</button><button id="norm">法線</button><button id="bench">測速</button></div></footer>
 <dialog><h2>即時測速</h2><p></p><button class="active" onclick="this.parentNode.close()">關閉</button></dialog>
 <script>/*SCRIPT*/</script></html>

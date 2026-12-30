@@ -13,4 +13,4 @@ const links=['男性','女性'].map((n,i)=>n===name?
  '<span aria-current="page">'+n+'</span>':
  '<a id="swap" href="'+(i?'women/':'../')+'CrowdLab.html">'+n+'</a>').join('')
 const layout=read('layout.html').replace('<!--versions-->',links).replace('百面 · NPC','百面 · '+name+'版 · NPC')
-fs.writeFileSync(prefix+'CrowdLab.html',layout.replace('/*SCRIPT*/',()=>['const bank='+JSON.stringify(data),'const manifest='+read(prefix+'population.json'),'const longHair='+female,'const EARCAM='+read('ear-camera.json'),read('engine.js'),read('app.js')].join(';\n')))
+fs.writeFileSync(prefix+'CrowdLab.html',layout.replace('/*SCRIPT*/',()=>['const bank='+JSON.stringify(data),'const manifest='+read(prefix+'population.json'),'const longHair='+female,'const EARCAM='+read('ear-camera.json'),read('engine.js'),read('export-glb.js'),read('app.js')].join(';\n')))

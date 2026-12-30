@@ -188,6 +188,7 @@ class Stage{
  const pr=this.program=g.createProgram();
  for(const [type,src] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){
  let sh=g.createShader(type);g.shaderSource(sh,src);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));g.attachShader(pr,sh)}
+ g.transformFeedbackVaryings(pr,['original','earUV','earMix','fabric'],g.INTERLEAVED_ATTRIBS)
  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr));g.useProgram(pr)
  this.u=Object.fromEntries('geo skin tm aim first grid screen debugMode focus angle dip zoom light mode vcount hover bankOffset earCount'.split(' ').map(k=>[k,g.getUniformLocation(pr,k)]))
  this.base=manifest.info.N
@@ -202,6 +203,7 @@ class Stage{
  }
  const combined=new Uint16Array(indices.length+jacket.length)
  combined.set(indices);combined.set(jacket,indices.length);indices=combined
+ this.indices=indices
  this.count=indices.length;g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,indices,g.STATIC_DRAW)
  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16I,256,176*20)
  for(let p of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,p,g.NEAREST)

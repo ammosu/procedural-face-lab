@@ -36,13 +36,14 @@ function ui(){
  id('prev').setAttribute('aria-label',f<0?'上一組':'上一人')
  id('next').setAttribute('aria-label',f<0?'下一組':'下一人')
  id('back').hidden=f<0
+ id('download').hidden=f<0
  id('target').hidden=!game
  id('norm').hidden=game;id('bench').hidden=f>=0||game
  id('norm').classList.toggle('active',!!stage.debug)
  for(let k of ['game','scene','grid'])id(k).classList.toggle('active',k===(game?'game':stage.mode?'grid':'scene'))
  const rec=manifest.pop[stage.first+Math.max(0,f)]
  id('page').textContent=f<0?(stage.first+1)+' – '+(stage.first+20)+' / 100':'#'+String(rec.id).padStart(3,'0')+'　'+rec.params.age+' 歲'
- id('info').textContent=f>=0?'拖曳旋轉　滾輪縮放　Esc 返回':game?'在 20 人中點選左上角的人物':'移動游標吸引視線　點選角色查看立體模型'
+ id('info').textContent=f>=0?'拖曳旋轉　滾輪縮放　Esc 返回':game?'在 20 人中點選左上角的人物':'移動游標吸引視線　點選角色查看模型及下載 GLB'
  id('hint').hidden=true
 }
 function switchMode(k){
@@ -52,6 +53,23 @@ function switchMode(k){
  ui()
 }
 id('scene').onclick=()=>switchMode(0);id('grid').onclick=()=>switchMode(1);id('game').onclick=()=>switchMode(2)
+id('download').onclick=async()=>{
+ if(busy||stage.focus<0)return
+ const button=id('download')
+ const name='CrowdLab-'+(longHair?'Female':'Male')+'-'+String(stage.first+stage.focus+1).padStart(3,'0')
+ busy=button.disabled=true
+ notice('正在匯出 '+name+'…',0)
+ try{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  const blob=await exportGLB(stage,name)
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob);link.download=name+'.glb'
+  document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  notice('已產生 '+link.download)
+ }catch(e){console.error(e);notice('匯出失敗，請重新整理後再試',4000)}
+ finally{busy=button.disabled=false}
+}
 id('back').onclick=()=>switchMode(stage.mode)
 id('norm').onclick=()=>{if(!measuring){stage.debug^=1;ui()}}
 async function step(d){
