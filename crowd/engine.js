@@ -42,7 +42,21 @@ void main(){
   int e=texelFetch(geo,ivec2(gl_VertexID%128+((id+bankOffset)%2)*128,((id+bankOffset)/2)*176+gl_VertexID/128),0).a;
   earMix=vec2(e/128,e%128)/127.;
  }
- cloth=int(gl_VertexID>=vcount);
+ cloth=gl_VertexID>=vcount+896?2:int(gl_VertexID>=vcount);
+ if(cloth==2){
+  // 前緣從太陽穴向耳後收，髮尾長度和波浪隨角色編號變化。
+  int j=gl_VertexID-vcount-896;
+  float t=float(j/65)/32.,u=float(j%65)/64.;
+  float len=216.+42.*sin(seed*17.);
+  float th=(u-.5)*(4.35-.65*smoothstep(.23,.62,t))+3.141593;
+  float wave=sin(12.*t+seed)*smoothstep(.26,.8,t);
+  float radius=97.+4.*sin(seed*5.)+5.*wave-19.*smoothstep(.61,1.,t);
+  float fall=smoothstep(.62,1.,t);
+  float cap=sqrt(max(.02,1.-pow(max(0.,1.-t*len/109.),2.)));
+  float y=101.-t*(len-17.)+fall*(6.*sin(41.*u+seed)+10.*cos(12.*u)-18.);
+  p=vec3(sin(th)*(radius+1.3*sin(16.*th+t*5.))*cap,y,-78.+cos(th)*108.*cap+fall*18.);
+  earUV.xy=vec2(u,t);
+ }
  glow=hover==id?1.:0.;
  fabric=colors[(int(seed)*17+int(seed/7.))%7];
  if(cloth==1){
@@ -67,7 +81,7 @@ void main(){
  float hz=.85+.28*sin(seed*72.83);
  float b=mod(tm+phase,2.8+1.5*cos(seed*63.));
  closed=smoothstep(.015,.063,b)*(1.-smoothstep(.095,.175,b));
- float w=cloth==1?0.:smoothstep(-154.,-86.,p.y);
+ float w=cloth==2?1.:cloth==1?0.:smoothstep(-154.,-86.,p.y);
  float y=focus<0?(.205*sin(hz*tm+phase)+.074*cos(tm*2.+seed)+.38*clamp(aim.x-ctr.x,-.55,.55)):angle;
  float a=focus<0?(.043*cos(hz*tm*1.31+phase)+.12*(ctr.y-aim.y)):dip;
  vec3 d=p-vec3(0,-66,-66);
@@ -131,6 +145,23 @@ void main(){
    c=mix(vec3(.045,.061,.078),c,smoothstep(-426.,-265.,original.y));
    color=vec4(debugMode==1?n*.5+.5:c+glow*vec3(.07,.15,.14),1.);return;
  }
+ if(cloth==2){
+   float u=earUV.x,t=earUV.y;
+   vec2 uv=vec2(.625+.056*sin((u-.5)*8.),.407+.112*t);
+   vec3 hair=sampleView(uv);
+   float strand=u*410.+sin(9.*t+u*24.);
+   hair*=.87+.11*sin(strand)+.06*sin(4.1*strand)+.08*cos(strand*.21);
+   hair*=1.-.48*smoothstep(.28,.48,t)*(1.-smoothstep(.1,.32,abs(u-.5)));
+   hair+=.045*pow(max(0.,dot(n,normalize(vec3(-.45,.6,.6)))),4.);
+   // 髮根與頭皮共用同一組相機投影，沿髮束逐漸過渡至後腦紋理。
+   vec3 q=original;
+   vec2 sideUV=vec2(q.x<0.?.5:.75,0.)+project(q,sign(q.x)*1.3962634)*vec2(.25,.3125);
+   float theta=degrees(atan(abs(q.x),q.z+66.));
+   vec3 roots=mix(sampleView(project(q,0.)*vec2(.5,.625)),sampleView(sideUV),smoothstep(38.,74.,theta));
+   roots=mix(roots,sampleView(vec2(.5,.3125)+project(q,3.14159)*vec2(.25,.3125)),smoothstep(119.,145.,theta));
+   hair=mix(hair,roots,smoothstep(12.,68.,q.y));
+   color=vec4(debugMode==1?n*.5+.5:hair+glow*.045,1.);return;
+ }
  vec3 p=original;
  vec2 uv=project(p,0.);
  vec3 c=sampleView(uv*vec2(.5,.625));
@@ -164,6 +195,10 @@ class Stage{
  for(let j=0;j<13;j++)for(let i=0;i<64;i++){
   const v=this.base+64*j+i,w=v+(i===63?-63:1)
   jacket.push(v,v+64,w,w,v+64,w+64)
+ }
+ if(longHair)for(let j=0;j<32;j++)for(let i=0;i<64;i++){
+  const v=this.base+896+j*65+i
+  jacket.push(v,v+65,v+1,v+1,v+65,v+66)
  }
  const combined=new Uint16Array(indices.length+jacket.length)
  combined.set(indices);combined.set(jacket,indices.length);indices=combined

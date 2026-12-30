@@ -30,6 +30,8 @@ function target(){
 }
 function ui(){
  const f=stage.focus
+ const swap=id("swap")
+ swap.hash="group="+(stage.first/20+1)+"&grid="+Number(stage.mode===1)
  id('how').textContent=f<0?'20 人同場':'單人檢視'
  id('prev').setAttribute('aria-label',f<0?'上一組':'上一人')
  id('next').setAttribute('aria-label',f<0?'下一組':'下一人')
@@ -136,4 +138,7 @@ function tick(t){
  }
  requestAnimationFrame(tick)
 }
-loadPage(0).then(()=>{window.ready=true;busy=false;id('status').hidden=true;ui();requestAnimationFrame(tick)}).catch(e=>notice(e.message,0))
+const viewParams=new URLSearchParams(location.hash.slice(1))
+const group=Number(viewParams.get("group"))
+stage.mode=viewParams.get("grid")==="1"?1:0
+loadPage(Number.isInteger(group)&&group>=1&&group<=5?group-1:0).then(()=>{window.ready=true;busy=false;id('status').hidden=true;ui();requestAnimationFrame(tick)}).catch(e=>notice(e.message,0))

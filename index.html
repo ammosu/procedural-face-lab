@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
 <title>人像實驗室｜Claude Opus 5.6 與 Codex</title>
-<meta name="description" content="在瀏覽器玩男女 3D 人像和 100 位 NPC 的尋人挑戰。改變年齡、拉動臉頰，並排看兩張臉被潑水時的反應。">
+<meta name="description" content="在瀏覽器玩男女 3D 人像和 200 位 NPC 的尋人挑戰。改變年齡、拉動臉頰，並排看兩張臉被潑水時的反應。">
 <meta property="og:image" content="https://ammosu.github.io/procedural-face-lab/videos/preview.jpg">
 <style>
 *{box-sizing:border-box}
@@ -55,7 +55,7 @@ p,.more{font-size:14px;text-wrap:pretty}main>p:first-of-type{max-width:21em}.hin
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 #latest{width:min(94%,1050px);margin:3vh auto 64px}
-.collection{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2vw,28px);margin-top:30px}
+.collection{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,2vw,28px);margin-top:30px}
 .collection a{background:#121517;border-radius:16px;overflow:hidden;text-align:left;transition:background .2s}
 .collection a:hover{background:#21272a}
 .collection img{width:100%;aspect-ratio:1;display:block;object-fit:cover}
@@ -72,12 +72,13 @@ p,.more{font-size:14px;text-wrap:pretty}main>p:first-of-type{max-width:21em}.hin
 </header>
 <main>
 <section id="latest">
-<h1>從一張臉到一百張臉</h1>
-<p>試試 Claude Opus 5.6 的三個互動作品。調整嘴型與年齡，或到人群裡找出指定的臉。</p>
+<h1>從一張臉到兩百張臉</h1>
+<p>選擇單人人像或百人名冊。調整嘴型與年齡，或到人群裡找出指定的臉。</p>
 <div class="collection">
 <a href="opus/index.html"><img src="portraits/male.webp" alt=""><b>無名氏</b><span>男性版 · 捏臉、調嘴型、潑水</span></a>
 <a href="female/index.html"><img src="portraits/female.webp" alt=""><b>無名女子</b><span>女性版 · 捏臉、調嘴型、潑水</span></a>
-<a href="crowd/CrowdLab.html"><img src="portraits/crowd.webp" alt=""><b>百面</b><span>100 位 NPC · 20 人同場尋人挑戰</span></a>
+<a href="crowd/CrowdLab.html"><img src="portraits/crowd.webp" alt=""><b>百面 · 男性</b><span>100 位 NPC · 尋人挑戰</span></a>
+<a href="crowd/women/CrowdLab.html"><img src="portraits/women.webp" alt=""><b>百面 · 女性</b><span>100 位 NPC · 尋人挑戰</span></a>
 </div>
 </section>
 <h2 id="compare">同一道題，兩張程式生成的臉</h2>

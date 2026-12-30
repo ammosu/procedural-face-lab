@@ -11,10 +11,17 @@ h1{margin:0;font-size:23px;letter-spacing:.1em}small,#info{font-size:14px;color:
 #hint{position:fixed;transform:translate(-50%,-110%);pointer-events:none;background:#081517e6;color:var(--mint);padding:3px 9px;font-size:14px;border-radius:6px;white-space:nowrap}
 [hidden]{display:none!important}dialog{background:#17212b;color:white;border:1px solid #627982;border-radius:16px;padding:26px;width:min(92vw,420px)}dialog::backdrop{background:#070b10c9}dialog h2{margin:0}dialog p{white-space:pre-line;line-height:1.95}#brand svg{width:32px;color:var(--mint)}
 @media(max-width:900px),(max-height:640px){header,footer{padding:9px 10px;gap:4px}header small,#info,#brand svg,#size{display:none}button{font-size:12px;padding:7px 9px}.row{gap:5px}h1,#rate{font-size:15px}#page{font-size:12px;min-width:70px}#rate:after{content:" fps";font-size:10px}#target{top:8%;left:3px;padding:3px;font-size:11px}#target img{width:54px}#status{font-size:12px;top:8%}}
+
+.versions{pointer-events:auto;display:flex;background:#101921;border:1px solid #ffffff29;border-radius:12px;padding:3px;font-size:14px;font-weight:600}
+.versions>*{padding:6px 11px;border-radius:9px;color:#bfccd4;text-decoration:none}
+.versions span{color:#09211d;background:var(--mint)}
+.versions a:hover,.versions a:focus-visible{color:white;background:#30414b}
+@media(max-width:600px){#brand h1{display:none}.versions{font-size:12px}.versions>*{padding:6px}nav button{padding:7px 6px}}
+@media(max-width:355px){#rate{display:none}}
 </style>
 <canvas aria-label="二十位即時立體角色，點選可查看個人"></canvas>
 <header>
-<div class="row" id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10V3h7M22 3h7v7M29 22v7h-7M10 29H3v-7M10 10v4m12-4v4m-6-4v8h-3m-3 3q6 5 12 0"/></svg><h1>百面</h1><small id="how">NPC 實驗場</small></div>
+<div class="row" id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10V3h7M22 3h7v7M29 22v7h-7M10 29H3v-7M10 10v4m12-4v4m-6-4v8h-3m-3 3q6 5 12 0"/></svg><h1>百面</h1><div class="versions" role="group" aria-label="切換名冊"><!--versions--></div><small id="how">NPC 實驗場</small></div>
 <nav><button class="active" id="scene">人群</button><button id="grid">名冊</button><button id="game">尋人挑戰</button></nav>
 <div class="row"><small id="size"></small><strong id="rate">—</strong></div>
 </header>

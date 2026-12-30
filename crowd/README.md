@@ -2,6 +2,14 @@
 
 在 Chrome 或 Edge 中開啟 CrowdLab.html 即可遊玩，需 WebGL 2 及硬體加速。所有資料內嵌於離線檔。手機可使用觸控，效能只在 Windows 桌機上量測。若用手機或瀏覽器內建預覽有問題，請改用桌面瀏覽器開啟原始 HTML。
 
+## 男女名冊
+
+[男性版](CrowdLab.html) 和 [女性版](women/CrowdLab.html) 各有 100 位角色。左上角可切換版本，保留組別及人群或名冊視圖。切換時會離開單人模式與尋人挑戰。離線切換需保留兩個 HTML 的相對路徑。
+
+女性版用 ../female/index.html 的《無名女子》模型烘焙，沿用同編號的年齡與五官參數，調整髮型和皮膚材質。長髮用簡化的曲面網格和後腦貼圖呈現，髮長和波浪幅度依角色變化。下文的原始測量數據適用於男性版。
+
+在 crowd 目錄執行 npm run bake:female 重新產生 women/data 和 women/population.json，再執行 npm run build:female 打包。執行 node verify.cjs --female 可測試女性版和名冊切換。
+
 ## 操作
 
 - 「人群」在同一個透視場景繪製 20 名上半身角色。移動游標觀察轉頭，點臉可檢視一個角色。

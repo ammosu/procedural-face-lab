@@ -2,9 +2,9 @@
 
 **[開啟人像實驗室](https://ammosu.github.io/procedural-face-lab/)** · [線上觀看潑水比較](https://ammosu.github.io/procedural-face-lab/#film) · [互動相簿](https://ammosu.github.io/procedural-face-lab/comparison/Gallery.html)
 
-[無名氏（男性版）](https://ammosu.github.io/procedural-face-lab/opus/) · [無名女子（女性版）](https://ammosu.github.io/procedural-face-lab/female/) · [百面（100 位 NPC）](https://ammosu.github.io/procedural-face-lab/crowd/CrowdLab.html)
+[無名氏（男性版）](https://ammosu.github.io/procedural-face-lab/opus/) · [無名女子（女性版）](https://ammosu.github.io/procedural-face-lab/female/) · [百面男性版](https://ammosu.github.io/procedural-face-lab/crowd/CrowdLab.html) · [百面女性版](https://ammosu.github.io/procedural-face-lab/crowd/women/CrowdLab.html)
 
-男女版可調整 16 項嘴型參數。《百面》每次顯示 20 人，首次載入約 56 MB。
+男女版可調整 16 項嘴型參數。《百面》男女各 100 位，每次顯示 20 人。兩版分開載入，可在左上角切換。
 
 最初的兩個 WebGL 人像，挑戰同一個[互動人臉題目](https://x.com/ediz_mercan/status/2137246287665782863)。在瀏覽器中即可轉動頭部、改變年齡、拉動臉頰，或潑水觀察反應。
 

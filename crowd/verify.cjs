@@ -5,9 +5,9 @@ const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-un
 try{
 const p=await b.newPage({viewport:{width:1280,height:800}})
 let problems=[];p.on('pageerror',e=>problems.push(e.message));p.setDefaultTimeout(8000)
-await p.goto(require('url').pathToFileURL(require('path').resolve('CrowdLab.html')).href)
+await p.goto(require('url').pathToFileURL(require('path').resolve(process.argv.includes('--female')?'women/CrowdLab.html':'CrowdLab.html')).href)
 await p.waitForFunction(()=>window.ready)
-let click=sel=>p.locator(sel).click(),shot=name=>p.screenshot({path:name+'.jpg',quality:95})
+let click=sel=>p.locator(sel).click(),shot=name=>p.screenshot({path:require('path').join(process.env.SHOTS||'.',name+'.jpg'),quality:95})
 await click('#grid')
 await p.mouse.click(380,153)
 assert.equal(await p.evaluate(()=>stage.focus),1)
@@ -29,6 +29,16 @@ for(let i=0;i<5;i++){
 }
 assert.equal(await p.evaluate(()=>game),false)
 await p.setViewportSize({width:390,height:844});await p.waitForTimeout(450);await shot('phone')
-console.log('errors',problems,await p.evaluate(()=>stage.g.getError()));assert(!problems.length)
+assert.equal(await p.evaluate(()=>stage.g.getError()),0)
+await click('#grid');await click('#next')
+await p.waitForFunction(()=>!busy&&stage.first===20)
+const start=p.url().split('#')[0]
+for(let i=0;i<2;i++){
+ await click('#swap')
+ await p.waitForFunction(()=>window.ready&&stage.first===20&&stage.mode===1)
+ assert.equal(p.url().split('#')[0]===start,i===1)
+ assert.equal(await p.evaluate(()=>stage.g.getError()),0)
+}
+console.log('errors',problems);assert(!problems.length)
 }finally{await b.close()}})()
 
