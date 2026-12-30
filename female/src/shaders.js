@@ -239,7 +239,7 @@ float drops(vec3 r,out float m){m=0.;float h=0.;float am=uWet+uSweat;if(am<.01)r
  return h;}
 float gCav,gLip,gDr,gCn=0.,gEar=1.;vec2 gDx,gDy;
 float H(vec3 r,out float dm){vec4 d=det(r);vec4 w=textureGrad(uWr,atlasUV(r),gDx,gDy)*gEar;
- float gb=exp(-pow(r.x/17.,4.))*smoothstep(5.,11.,r.y)*smoothstep(39.,31.,r.y)*smoothstep(0.,10.,r.z);float eB=mix(uExprB,max(uGlab,0.),gb);w.rg*=1.+gb*min(uGlab,0.);float wr=w.r*uWrAmt*max(1.-uYoung,gLip*.7)*(1.-uOld*.35)+w.g*uOld*1.0*uWrAmt+(w.b*eB*(.9+.5*uOld)+w.a*uExprA*(.8+.5*uOld))*(1.-.55*uYoung)*(1.-.7*uChild);
+ float gb=exp(-pow(abs(r.x)/17.,4.))*smoothstep(5.,11.,r.y)*smoothstep(39.,31.,r.y)*smoothstep(0.,10.,r.z);float eB=mix(uExprB,max(uGlab,0.),gb);w.rg*=1.+gb*min(uGlab,0.);float wr=w.r*uWrAmt*max(1.-uYoung,gLip*.7)*(1.-uOld*.35)+w.g*uOld*1.0*uWrAmt+(w.b*eB*(.9+.5*uOld)+w.a*uExprA*(.8+.5*uOld))*(1.-.55*uYoung)*(1.-.7*uChild);
  float h=d.r*gW.x+d.g*gW.y+d.b*gW.z+d.a*gW.w-wr*.68;gCav=wr;
  gDr=drops(r,dm);{float k=smoothstep(.45,.12,gTW.y)*(1.-smoothstep(60.,70.,abs(r.x))*smoothstep(-104.,-116.,r.y));gDr*=k;dm*=k;}return h;}
 void main(){
