@@ -17,8 +17,8 @@ vec3 propo(vec3 o){
  // 沿下顎角逐漸收窄，保留顴骨、下巴中央和頸部寬度。
  float taper=smoothstep(-100.,-67.,o.z)*smoothstep(14.,46.,ax)*smoothstep(-125.,-101.,o.y);
  float jawCurve=k*taper*smoothstep(-35.,-100.,o.y);
- o.x*=1.-.135*jawCurve;
- o.y+=4.8*jawCurve;
+ o.x*=1.-.06*jawCurve;
+ o.y+=2.*jawCurve;
  ax=abs(o.x);
  o.x*=1.-.022*k*(1.-.5*uYng)*smoothstep(-28.,-88.,o.y)*smoothstep(-138.,-108.,o.y)*smoothstep(20.,50.,ax)*smoothstep(-85.,-50.,o.z);
  ax=abs(o.x);o.x*=1.-.075*(1.-.6*uKid)*smoothstep(-44.,-64.,o.y)*smoothstep(-130.,-96.,o.y)*smoothstep(-58.,-84.,o.z)*smoothstep(26.,48.,ax)*smoothstep(80.,68.,ax);   // 上段頸側收窄，讓下頜輪廓平順接到頸部
