@@ -43,6 +43,9 @@ function propoJS(o,kid,yng){const s=o[0]<0?-1:1,k=1-kid;let ax=Math.abs(o[0]),y=
  if(k>0){const sx=ax/5,sy=(y+69.3)/5;y+=k*.6*Math.exp(-sx*sx-sy*sy)*sstep(5,18,z);}
  {const m=(y+71)/16;y-=2.2*(1-kid)*(1-.4*yng)*Math.exp(-m*m)*sstep(-40,5,z)*sstep(58,34,ax);}
  {const m=(y+69)/13;ax*=1-.115*k*(1-yng)*Math.exp(-Math.pow(ax/38,4)-m*m)*sstep(-10,8,z);}
+ const taper=sstep(-100,-67,z)*sstep(14,46,ax)*sstep(-125,-101,y);
+ const jawCurve=k*taper*sstep(-35,-100,y);
+ ax*=1-.135*jawCurve;y+=4.8*jawCurve;
  ax*=1-.022*k*(1-.5*yng)*sstep(-28,-88,y)*sstep(-138,-108,y)*sstep(20,50,ax)*sstep(-85,-50,z);
  ax*=1-.075*(1-.6*kid)*sstep(-44,-64,y)*sstep(-130,-96,y)*sstep(-58,-84,z)*sstep(26,48,ax)*sstep(80,68,ax);
  ax*=1-(.066*k+.085*kid)*sstep(60,106,y)-.055*k*(1-.6*yng)*sstep(-84,-102,y)*sstep(-136,-114,y)*sstep(-40,-5,z);
